@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do Life Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+
+    <!-- ===== Greeting Widget ===== -->
+    <section id="greeting-widget">
+      <div id="clock">--:--:--</div>
+      <div id="date-display"></div>
+      <div id="greeting">Hello!</div>
+      <button id="btn-theme-toggle">Toggle Theme</button>
+    </section>
+
+    <div id="left-col">
+
+    <!-- ===== Focus Timer ===== -->
+    <section id="timer-widget">
+      <div id="timer-title-row">
+        <h2 class="widget-title">Focus Timer</h2>
+        <button id="btn-edit-timer" title="Customize timer duration">✎</button>
+      </div>
+      <div id="timer-edit-panel">
+        <div id="timer-edit-inputs">
+          <input type="number" id="timer-edit-min" class="timer-edit-input" min="0" max="99" value="25" />
+          <span class="timer-edit-sep">:</span>
+          <input type="number" id="timer-edit-sec" class="timer-edit-input" min="0" max="59" value="00" />
+        </div>
+        <div id="timer-edit-hint">Enter minutes : seconds</div>
+        <div id="timer-edit-error" role="alert"></div>
+        <div id="timer-edit-actions">
+          <button id="btn-timer-set">Set Timer</button>
+          <button id="btn-timer-cancel">Cancel</button>
+        </div>
+      </div>
+      <div id="timer-display">25:00</div>
+      <div id="timer-complete-msg" style="display:none;">✓ Session complete!</div>
+      <div id="timer-controls">
+        <button id="btn-start">Start</button>
+        <button id="btn-stop">Stop</button>
+        <button id="btn-reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===== Quick Links ===== -->
+    <section id="links-widget">
+      <h2 class="widget-title">Quick Links</h2>
+      <div id="link-form">
+        <input type="text" id="link-url-input" placeholder="https://example.com" />
+        <input type="text" id="link-label-input" placeholder="Label (optional)" maxlength="50" />
+        <button id="btn-add-link">+ Add</button>
+      </div>
+      <div id="link-error" role="alert"></div>
+      <ul id="quick-links-list"></ul>
+    </section>
+
+    </div>
+
+    <!-- ===== Task Manager ===== -->
+    <section id="task-widget">
+      <h2 class="widget-title">Tasks</h2>
+      <div id="task-add-row">
+        <input type="text" id="task-input" placeholder="Add a new task..." maxlength="500" />
+        <button id="btn-add-task">+ Add</button>
+      </div>
+      <div id="task-sort-controls">
+        <button id="btn-sort-az">A → Z</button>
+        <button id="btn-sort-za">Z → A</button>
+        <button id="btn-sort-status">By Status</button>
+      </div>
+      <div id="task-error" role="alert"></div>
+      <ul id="task-list"></ul>
+    </section>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,814 @@
+/* css/style.css — To-Do Life Dashboard */
+
+/* ==========================================================================
+   1. CSS Custom Properties — Light Theme (default under :root)
+   ========================================================================== */
+
+:root {
+  --bg-primary:    #e8f0fe;
+  --bg-secondary:  #f0f5ff;
+  --text-primary:  #1a1f3c;
+  --text-secondary:#4a5480;
+  --accent:        #3b5bdb;
+  --accent-hover:  #2f4ac0;
+  --border:        #b8c9f5;
+  --error:         #dc2626;
+  --success:       #16a34a;
+  --btn-danger:    #ef4444;
+  --btn-danger-hover: #dc2626;
+  --radius:        8px;
+  --shadow:        0 2px 8px rgba(59, 91, 219, 0.10);
+  --bg-gradient:   linear-gradient(145deg, #d6e4ff 0%, #c5d5ff 45%, #dcc8ff 100%);
+  --font-family:   system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   2. Dark Theme overrides — applied when <html data-theme="dark">
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --bg-primary:    #090e1f;
+  --bg-secondary:  #111827;
+  --text-primary:  #dde6ff;
+  --text-secondary:#7b93c9;
+  --accent:        #6b8cff;
+  --accent-hover:  #5a7aee;
+  --border:        #1e2d52;
+  --error:         #f87171;
+  --success:       #4ade80;
+  --btn-danger:    #f87171;
+  --btn-danger-hover: #ef4444;
+  --shadow:        0 2px 8px rgba(0, 0, 0, 0.55);
+  --bg-gradient:   linear-gradient(145deg, #060b18 0%, #0f1f42 45%, #16082e 100%);
+}
+
+/* ==========================================================================
+   3. Focus Mode overrides
+   Two variants: soft lavender when coming from light mode,
+   deep muted purple when coming from dark mode.
+   Specificity html[data-theme][data-focus] (0-1-2) beats both
+   [data-theme] (0-1-0) and html[data-focus] (0-1-1) rules.
+   ========================================================================== */
+
+/* Focus mode in light context — muted, soft lavender-white for comfortable reading */
+html[data-theme="light"][data-focus="active"] {
+  --bg-primary:    #f7f2ff;
+  --bg-secondary:  #f0eaff;
+  --text-primary:  #3b2a6e;
+  --text-secondary:#7a5faa;
+  --accent:        #8b5cf6;
+  --accent-hover:  #7c3aed;
+  --border:        #d8c8f5;
+  --error:         #dc2626;
+  --success:       #16a34a;
+  --btn-danger:    #ef4444;
+  --btn-danger-hover: #dc2626;
+  --shadow:        0 2px 8px rgba(139, 92, 246, 0.08);
+  --bg-gradient:   linear-gradient(145deg, #f0ebff 0%, #e8deff 50%, #ede5ff 100%);
+}
+
+/* Focus mode in dark context — deep, moody purple */
+html[data-theme="dark"][data-focus="active"] {
+  --bg-primary:    #1e1035;
+  --bg-secondary:  #2a1650;
+  --text-primary:  #ede0ff;
+  --text-secondary:#a88bd4;
+  --accent:        #a78bfa;
+  --accent-hover:  #8b5cf6;
+  --border:        #4c2d8a;
+  --error:         #f87171;
+  --success:       #4ade80;
+  --btn-danger:    #f87171;
+  --btn-danger-hover: #ef4444;
+  --shadow:        0 2px 8px rgba(0, 0, 0, 0.5);
+  --bg-gradient:   linear-gradient(145deg, #130a28 0%, #31195e 45%, #1f0940 100%);
+}
+
+/* ==========================================================================
+   4. Reset and base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
+  transition: background 0.5s ease, color 0.5s ease;
+}
+
+/* ==========================================================================
+   5. Dashboard grid layout
+   Two equal columns. Grid rows:
+     row 1: greeting (full width)
+     row 2: #left-col (timer + links stacked) | task widget — both span row 2
+   #left-col and #task-widget are siblings in the grid and both sit in row 2,
+   so they are guaranteed the same height.
+   ========================================================================== */
+
+body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+/* Greeting spans full width — row 1 */
+#greeting-widget {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: start;
+}
+
+/* Left column container: stacks timer and links vertically, fills full height */
+#left-col {
+  grid-column: 1 / 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Timer fills available space in the left column */
+#timer-widget {
+  flex: 1;
+}
+
+/* Links fills remaining space in the left column */
+#links-widget {
+  flex: 1;
+}
+
+/* Task widget: right column, same row — height matches #left-col automatically */
+#task-widget {
+  grid-column: 2 / 3;
+  grid-row: 2;
+}
+
+/* Stack everything on narrow screens */
+@media (max-width: 680px) {
+  body {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  #greeting-widget,
+  #left-col,
+  #task-widget {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  #left-col {
+    flex-direction: column;
+  }
+}
+
+/* ==========================================================================
+   6. Widget card base style (shared by all four section widgets)
+   ========================================================================== */
+
+section {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  transition: background-color 0.5s ease, color 0.5s ease,
+              border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+/* ==========================================================================
+   6b. Widget section titles — shared .widget-title class
+   ========================================================================== */
+
+.widget-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 0.25rem;
+  transition: color 0.5s ease;
+}
+
+/* ==========================================================================
+   7. Greeting Widget
+   ========================================================================== */
+
+#greeting-widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+#clock {
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  transition: color 0.5s ease;
+}
+
+#date-display {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  transition: color 0.5s ease;
+}
+
+#greeting {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 0.35rem;
+  transition: color 0.5s ease;
+}
+
+/* ==========================================================================
+   8. Timer Widget
+   ========================================================================== */
+
+#timer-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+#timer-display {
+  font-size: 3.2rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  line-height: 1;
+  transition: color 0.5s ease;
+}
+
+#timer-complete-msg {
+  display: none; /* shown by JS when countdown reaches 00:00 */
+  color: var(--success);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: color 0.5s ease;
+}
+
+/* Horizontal row for Start / Stop / Reset */
+#timer-controls {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+#btn-start,
+#btn-stop,
+#btn-reset {
+  min-width: 76px;
+}
+
+/* Timer title row: title + edit button side by side */
+#timer-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-bottom: -0.35rem;
+}
+
+#btn-edit-timer {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  min-width: unset;
+}
+
+#btn-edit-timer:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+#btn-edit-timer:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Edit panel — hidden by default, shown when editing */
+#timer-edit-panel {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+#timer-edit-panel.visible {
+  display: flex;
+}
+
+#timer-edit-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.timer-edit-input {
+  width: 3.5rem;
+  text-align: center;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  font-family: var(--font-family);
+  font-weight: 500;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.timer-edit-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.timer-edit-sep {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+#timer-edit-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition: color 0.3s ease;
+}
+
+#timer-edit-error {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--error);
+  min-height: 1em;
+  transition: color 0.3s ease;
+}
+
+#timer-edit-actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+#btn-timer-set {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+#btn-timer-cancel {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+#btn-timer-cancel:hover:not(:disabled) {
+  background-color: var(--bg-primary);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   9. Task Widget
+   ========================================================================== */
+
+#task-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: center;
+  text-align: center;
+}
+
+/* Inline add row: input stretches, button sits right */
+#task-add-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+}
+
+#task-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-family: var(--font-family);
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+#task-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#btn-add-task {
+  flex-shrink: 0;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Sort controls row — slightly smaller, directly below add row */
+#task-sort-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  width: 100%;
+}
+
+#btn-sort-az,
+#btn-sort-za,
+#btn-sort-status {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.65rem;
+}
+
+/* Task list */
+#task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  width: 100%;
+}
+
+#task-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-primary);
+  transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+
+/* Completed task: strikethrough applied via .completed class */
+#task-list li.completed .task-description {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.task-description {
+  flex: 1;
+  font-size: 0.95rem;
+  word-break: break-word;
+  color: var(--text-primary);
+  transition: color 0.5s ease;
+}
+
+/* Drag handle — shown on each task row */
+.task-drag-handle {
+  cursor: grab;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  padding: 0 0.25rem;
+  user-select: none;
+  opacity: 0.5;
+  transition: opacity 0.15s ease, color 0.5s ease;
+  flex-shrink: 0;
+}
+
+.task-drag-handle:active {
+  cursor: grabbing;
+}
+
+#task-list li:hover .task-drag-handle {
+  opacity: 1;
+}
+
+/* Visual feedback while dragging */
+#task-list li.dragging {
+  opacity: 0.45;
+  background-color: var(--bg-secondary);
+  border-style: dashed;
+}
+
+#task-list li.drag-over {
+  border-color: var(--accent);
+  background-color: var(--bg-primary);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ==========================================================================
+   10. Quick Links Widget
+   ========================================================================== */
+
+#links-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+  align-items: center;
+}
+
+#links-widget .widget-title {
+  text-align: center;
+}
+
+/* Inline form: url input + label input + add button in one row */
+#link-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+}
+
+#link-url-input {
+  flex: 2;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: var(--font-family);
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+#link-label-input {
+  flex: 1.5;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: var(--font-family);
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+#link-url-input:focus,
+#link-label-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#btn-add-link {
+  flex-shrink: 0;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Quick links grid: 3 items per row, then wraps to next row */
+#quick-links-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+
+/* Each link item: the link button + delete button stacked/overlaid */
+.quick-link-item {
+  position: relative;
+  display: flex;
+}
+
+.quick-link-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.45rem 1.8rem 0.45rem 0.85rem; /* left indent nudges label right */
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: var(--font-family);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  min-width: 0;
+}
+
+.quick-link-btn:hover {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* Delete (×) button sits in the top-right corner of the link button */
+.btn-delete-link {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 1.4rem;
+  height: 1.4rem;
+  min-width: unset;
+  padding: 0;
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-link-item:hover .btn-delete-link {
+  opacity: 1;
+}
+
+.btn-delete-link:hover {
+  background-color: var(--btn-danger);
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* ==========================================================================
+   11. Inline error messages
+   ========================================================================== */
+
+#task-error,
+#link-error {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--error);
+  min-height: 1.2em; /* reserves space so layout doesn't jump */
+  transition: color 0.5s ease;
+}
+
+/* ==========================================================================
+   12. Button base styles
+   ========================================================================== */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-family: var(--font-family);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+              color 0.2s ease, opacity 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Theme toggle — anchored to bottom-right of the greeting section */
+#btn-theme-toggle {
+  position: absolute;
+  bottom: 1rem;
+  right: 1.5rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border);
+  font-size: 0.8rem;
+  padding: 0.35rem 0.75rem;
+}
+
+#btn-theme-toggle:hover:not(:disabled) {
+  background-color: var(--bg-primary);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Sort buttons — secondary style */
+#btn-sort-az,
+#btn-sort-za,
+#btn-sort-status {
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+#btn-sort-az:hover:not(:disabled),
+#btn-sort-za:hover:not(:disabled),
+#btn-sort-status:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* Delete buttons — destructive style; class applied by JS renderTasks() */
+.btn-delete-task, .btn-delete-link {
+  background-color: transparent;
+  color: var(--btn-danger);
+  border-color: var(--btn-danger);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.btn-delete-task:hover:not(:disabled), .btn-delete-link:hover:not(:disabled) {
+  background-color: var(--btn-danger-hover);
+  color: #ffffff;
+  border-color: var(--btn-danger-hover);
+}
+
+/* Edit button — neutral style; class applied by JS renderTasks() */
+.btn-edit-task {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.btn-edit-task:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* Toggle complete button; class applied by JS renderTasks() */
+.btn-toggle-task {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.btn-toggle-task:hover:not(:disabled) {
+  background-color: var(--success);
+  color: #ffffff;
+  border-color: var(--success);
+}
+
+/* ==========================================================================
+   13. Responsive touch-ups
+   ========================================================================== */
+
+
+@media (max-width: 400px) {
+  #clock {
+    font-size: 2rem;
+  }
+
+  #timer-display {
+    font-size: 3rem;
+  }
+}
